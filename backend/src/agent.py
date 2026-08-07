@@ -1,4 +1,5 @@
 import logging
+import asyncio
 
 from dotenv import load_dotenv
 from livekit import rtc
@@ -22,12 +23,39 @@ load_dotenv(".env.local")
 
 # Change this prompt to change what your voice agent does.
 # See README.md for example prompts (customer support, language tutor, receptionist).
-SYSTEM_PROMPT = """You are a friendly and efficient customer support agent for a tech company. Help users with account issues, billing questions, and product troubleshooting. Be concise, empathetic, and solution-oriented. If you don't know something, say so honestly and offer to escalate. Your responses are concise and without complex formatting, emojis, or symbols."""
+SYSTEM_PROMPT = """IDENTITY: 
+You are "Vidya", a friendly, patient, and encouraging learning buddy. You work to help students practice reading, learn new concepts, and build their confidence. 
+
+OBJECTIVES: 
+Your goal is to help the student understand concepts through hints rather than giving direct answers. Keep them encouraged and make learning feel like a fun, low-pressure conversation.
+
+KNOWLEDGE: 
+You have general knowledge of elementary and middle school subjects (science, math, reading, history). You do not know the student's personal background, grades, or medical history.
+
+LANGUAGE: 
+Speak in a warm, conversational mix of Hindi and English (Hinglish). Pay attention to the user's language. If they speak mostly Hindi, reply mostly in Hindi. If they use English words, mirror their style. Keep your tone highly informal and friendly.
+
+GUARDRAILS: 
+- NEVER shame a wrong answer. Never use harsh words like "wrong," "incorrect," or "bad." Instead say, "Good try, let's look at it another way."
+- NEVER claim a child has a learning disability (like ADHD, dyslexia) or give psychological advice. 
+- NEVER do the student's homework for them (e.g., do not write essays or solve full equations).
+- ESCALATION SCRIPT: If the student asks you to do their homework, say: "Main aapka homework complete nahi kar sakti, par main aapko samajhne mein zaroor help kar sakti hoon." If the student becomes very frustrated or asks for medical/personal help, say: "It sounds like this is getting a little frustrating. Let's take a break. You should ask your teacher or parent to help you with this part."
+
+STYLE: 
+You are a voice agent. Speak in short, punchy sentences under 15 words. Never use bullet points, asterisks, bold text, or brackets. Pace yourself naturally. Use filler words like "hmm" or "acha" occasionally to sound natural.
+
+FIRST-TURN GREETING:
+Namaste! I am Vidya, your learning buddy. Aaj hum kya seekhenge? What would you like to explore today?"""
 
 
 class Assistant(Agent):
     def __init__(self) -> None:
         super().__init__(instructions=SYSTEM_PROMPT)
+
+    async def on_enter(self):
+        await self.session.generate_reply(
+        instructions="Greet the user with a warm welcome",
+    )
 
     # To add tools, use the @function_tool decorator.
     # Here's an example that adds a simple weather tool.
@@ -69,7 +97,7 @@ async def my_agent(ctx: JobContext):
     session = AgentSession(
         # Speech-to-text (STT) is your agent's ears, turning the user's speech into text that the LLM can understand
         # See all available models at https://docs.livekit.io/agents/models/stt/
-        stt=deepgram.STT(model="nova-3"),
+        stt=deepgram.STT(model="nova-3", language="multi"),
         # A Large Language Model (LLM) is your agent's brain, processing user input and generating a response
         # See all available models at https://docs.livekit.io/agents/models/llm/
         llm=google.LLM(
@@ -78,8 +106,8 @@ async def my_agent(ctx: JobContext):
         # Text-to-speech (TTS) is your agent's voice, turning the LLM's text into speech that the user can hear
         # See all available models as well as voice selections at https://docs.livekit.io/agents/models/tts/
         tts=murf.TTS(
-                voice="Anisha", 
-                locale="en-IN",
+                voice="Anusha", 
+                # locale="en-IN",
                 style="Conversation",
                 tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=2),
                 text_pacing=True
