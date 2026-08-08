@@ -1,65 +1,160 @@
-import { Button } from '@/components/ui/button';
+'use client';
 
-function WelcomeImage() {
-  return (
-    <svg
-      width="64"
-      height="64"
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="text-fg0 mb-4 size-16"
-    >
-      <path
-        d="M15 24V40C15 40.7957 14.6839 41.5587 14.1213 42.1213C13.5587 42.6839 12.7956 43 12 43C11.2044 43 10.4413 42.6839 9.87868 42.1213C9.31607 41.5587 9 40.7957 9 40V24C9 23.2044 9.31607 22.4413 9.87868 21.8787C10.4413 21.3161 11.2044 21 12 21C12.7956 21 13.5587 21.3161 14.1213 21.8787C14.6839 22.4413 15 23.2044 15 24ZM22 5C21.2044 5 20.4413 5.31607 19.8787 5.87868C19.3161 6.44129 19 7.20435 19 8V56C19 56.7957 19.3161 57.5587 19.8787 58.1213C20.4413 58.6839 21.2044 59 22 59C22.7956 59 23.5587 58.6839 24.1213 58.1213C24.6839 57.5587 25 56.7957 25 56V8C25 7.20435 24.6839 6.44129 24.1213 5.87868C23.5587 5.31607 22.7956 5 22 5ZM32 13C31.2044 13 30.4413 13.3161 29.8787 13.8787C29.3161 14.4413 29 15.2044 29 16V48C29 48.7957 29.3161 49.5587 29.8787 50.1213C30.4413 50.6839 31.2044 51 32 51C32.7956 51 33.5587 50.6839 34.1213 50.1213C34.6839 49.5587 35 48.7957 35 48V16C35 15.2044 34.6839 14.4413 34.1213 13.8787C33.5587 13.3161 32.7956 13 32 13ZM42 21C41.2043 21 40.4413 21.3161 39.8787 21.8787C39.3161 22.4413 39 23.2044 39 24V40C39 40.7957 39.3161 41.5587 39.8787 42.1213C40.4413 42.6839 41.2043 43 42 43C42.7957 43 43.5587 42.6839 44.1213 42.1213C44.6839 41.5587 45 40.7957 45 40V24C45 23.2044 44.6839 22.4413 44.1213 21.8787C43.5587 21.3161 42.7957 21 42 21ZM52 17C51.2043 17 50.4413 17.3161 49.8787 17.8787C49.3161 18.4413 49 19.2044 49 20V44C49 44.7957 49.3161 45.5587 49.8787 46.1213C50.4413 46.6839 51.2043 47 52 47C52.7957 47 53.5587 46.6839 54.1213 46.1213C54.6839 45.5587 55 44.7957 55 44V20C55 19.2044 54.6839 18.4413 54.1213 17.8787C53.5587 17.3161 52.7957 17 52 17Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
+import { Loader, LockKeyhole, Mic2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Button } from '@/components/ui/button';
+import { type MicErrorKind, VIDYA_COLORS } from '@/hooks/useVidyaSession';
+
+type WelcomeStatus = 'ready' | 'connecting' | 'mic-error';
+
+interface MicErrorCopy {
+  title: string;
+  description: string;
+  steps: string[];
+  hint: string;
 }
+
+const MIC_ERROR_COPY: Record<MicErrorKind, MicErrorCopy> = {
+  'permission-denied': {
+    title: "Vidya can't reach your microphone",
+    description:
+      'Your browser is keeping the microphone turned off, so Vidya cannot hear you yet. It is easy and safe to turn it back on.',
+    steps: [
+      'Tap the tiny padlock or camera icon in the top bar of your browser.',
+      'Choose “Microphone” in the list and switch it to “Allow”.',
+      'Refresh the page, then press the button below.',
+    ],
+    hint: 'On a computer, this icon sits to the left of the website address.',
+  },
+  'device-in-use': {
+    title: 'Your microphone is busy',
+    description:
+      'Another app (like a video call or a voice chat) is using the microphone right now.',
+    steps: [
+      'Close any other app that is using the microphone.',
+      'Open this page again and press the button below.',
+    ],
+    hint: 'Only one app can use the microphone at a time.',
+  },
+  'device-not-found': {
+    title: 'We could not find a microphone',
+    description: 'Vidya needs a microphone to hear you, but we could not see one on this device.',
+    steps: [
+      'Use the built-in microphone on your phone, or plug one in.',
+      'Refresh the page, then press the button below.',
+    ],
+    hint: 'Connected headphones with a mic also work.',
+  },
+  generic: {
+    title: 'Something went wrong',
+    description: 'We could not start the call. This is usually a temporary internet problem.',
+    steps: [
+      'Make sure you have a working internet or Wi-Fi connection.',
+      'Refresh the page, then press the button below.',
+    ],
+    hint: 'If it keeps happening, try again in a minute.',
+  },
+};
 
 interface WelcomeViewProps {
+  status: WelcomeStatus;
   startButtonText: string;
+  micError: MicErrorKind | null;
   onStartCall: () => void;
+  onRetryCall: () => void;
 }
 
-export const WelcomeView = ({
+export function WelcomeView({
+  status,
   startButtonText,
+  micError,
   onStartCall,
+  onRetryCall,
   ref,
-}: React.ComponentProps<'div'> & WelcomeViewProps) => {
-  return (
-    <div ref={ref}>
-      <section className="bg-background flex flex-col items-center justify-center text-center">
-        <WelcomeImage />
+}: React.ComponentProps<'div'> & WelcomeViewProps) {
+  if (status === 'mic-error') {
+    const copy = MIC_ERROR_COPY[micError ?? 'generic'];
 
-        <p className="text-foreground max-w-prose pt-1 leading-6 font-medium">
-          Chat live with your voice AI agent
-        </p>
-
-        <Button
-          size="lg"
-          onClick={onStartCall}
-          className="mt-6 w-64 rounded-full font-mono text-xs font-bold tracking-wider uppercase"
-        >
-          {startButtonText}
-        </Button>
-      </section>
-
-      <div className="fixed bottom-5 left-0 flex w-full items-center justify-center">
-        <p className="text-muted-foreground max-w-prose pt-1 text-xs leading-5 font-normal text-pretty md:text-sm">
-          Need help getting set up? Check out the{' '}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://docs.livekit.io/agents/start/voice-ai/"
-            className="underline"
+    return (
+      <div
+        ref={ref}
+        className="flex h-full w-full flex-col items-center justify-center overflow-y-auto px-6 py-8"
+      >
+        <div className="bg-card text-card-foreground w-full max-w-sm rounded-3xl border p-6 text-center shadow-sm">
+          <div
+            className="mx-auto flex size-16 items-center justify-center rounded-full"
+            style={{ backgroundColor: `${VIDYA_COLORS.micError}1a`, color: VIDYA_COLORS.micError }}
           >
-            Voice AI quickstart
-          </a>
-          .
-        </p>
+            <Mic2 className="size-8" aria-hidden />
+          </div>
+
+          <h2 className="mt-4 text-lg leading-6 font-semibold">{copy.title}</h2>
+          <p className="text-muted-foreground mt-2 text-sm leading-5">{copy.description}</p>
+
+          <ol className="mt-5 space-y-3 text-left">
+            {copy.steps.map((step, index) => (
+              <li key={step} className="flex items-start gap-3">
+                <span
+                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+                  style={{ backgroundColor: `${VIDYA_COLORS.connecting}1f`, color: '#92400E' }}
+                >
+                  {index + 1}
+                </span>
+                <span className="text-muted-foreground text-sm leading-5">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <p className="text-muted-foreground mx-auto mt-5 flex max-w-[260px] items-start gap-2 text-xs">
+            <LockKeyhole className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            {copy.hint}
+          </p>
+
+          <Button
+            type="button"
+            onClick={onRetryCall}
+            className="mt-7 h-12 w-full rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-base font-semibold hover:from-amber-600 hover:to-orange-700"
+          >
+            Try Again
+          </Button>
+        </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center px-8" ref={ref}>
+      <motion.button
+        type="button"
+        onClick={onStartCall}
+        disabled={status === 'connecting'}
+        aria-live="polite"
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={
+          status === 'connecting' ? { opacity: 1, scale: 1 } : { opacity: 1, scale: [1, 1.03, 1] }
+        }
+        transition={
+          status === 'connecting'
+            ? { duration: 0.25 }
+            : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
+        }
+        className="flex min-h-15 w-full max-w-sm cursor-pointer items-center justify-center gap-3 rounded-full px-8 text-center text-lg font-semibold text-white shadow-2xl transition-transform focus-visible:ring-4 focus-visible:ring-amber-300 focus-visible:ring-offset-2 active:scale-95 disabled:cursor-wait disabled:opacity-90 disabled:active:scale-100"
+        style={{
+          background:
+            status === 'connecting'
+              ? `linear-gradient(135deg, ${VIDYA_COLORS.connecting}, #B45309)`
+              : 'linear-gradient(135deg, #F59E0B, #D97706)',
+        }}
+      >
+        {status === 'connecting' ? (
+          <>
+            <Loader className="size-5 animate-spin" aria-hidden />
+            Connecting to Vidya…
+          </>
+        ) : (
+          startButtonText
+        )}
+      </motion.button>
     </div>
   );
-};
+}

@@ -33,20 +33,20 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
-  companyName: 'Murf AI',
-  pageTitle: 'Voice Agent Starter',
-  pageDescription: 'A voice agent powered by Murf Falcon — the fastest TTS API',
+  companyName: 'Vidya',
+  pageTitle: 'Vidya — Learn by Voice',
+  pageDescription: 'Learn with Vidya, your friendly Hinglish voice tutor',
 
-  supportsChatInput: true,
-  supportsVideoInput: true,
-  supportsScreenShare: true,
-  isPreConnectBufferEnabled: true,
+  supportsChatInput: false,
+  supportsVideoInput: false,
+  supportsScreenShare: false,
+  isPreConnectBufferEnabled: false,
 
   logo: '/murf-logo.svg',
-  accent: '#6366F1',
+  accent: '#F59E0B',
   logoDark: '/murf-logo-dark.svg',
-  accentDark: '#818cf8',
-  startButtonText: 'Start talking',
+  accentDark: '#FBBF24',
+  startButtonText: 'Start Learning with Vidya',
 
   // optional: audio visualization configuration
   // audioVisualizerType: 'bar',
