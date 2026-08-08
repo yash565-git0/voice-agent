@@ -43,9 +43,9 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: false,
 
   logo: '/murf-logo.svg',
-  accent: '#F59E0B',
+  accent: '#E8A33D',
   logoDark: '/murf-logo-dark.svg',
-  accentDark: '#FBBF24',
+  accentDark: '#F6C061',
   startButtonText: 'Start Learning with Vidya',
 
   // optional: audio visualization configuration

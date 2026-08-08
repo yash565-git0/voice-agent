@@ -18,13 +18,20 @@ export type VidyaStatus = 'ready' | 'connecting' | 'listening' | 'speaking' | 'e
 /** Normalized, jargon-free reason a call could not start. */
 export type MicErrorKind = 'permission-denied' | 'device-in-use' | 'device-not-found' | 'generic';
 
-/** Distinct accent color per UI state so the state reads at a glance. */
-export const VIDYA_COLORS = {
-  connecting: '#F59E0B',
-  listening: '#3B82F6',
-  speaking: '#22C55E',
-  ended: '#9CA3AF',
-  micError: '#EF4444',
+/**
+ * Vidya's identity: one warm amber on deep charcoal ink. All UI states are just
+ * different opacities/shades of this one accent (never unrelated hues) so the
+ * product reads as designed rather than templated.
+ */
+export const VIDYA_PALETTE = {
+  ink: '#17130E',
+  panel: '#211A12',
+  line: '#463A26',
+  cream: '#F5E8D0',
+  creamDim: '#B4A27C',
+  amber: '#E8A33D',
+  amberBright: '#F6C061',
+  amberDeep: '#C97616',
 } as const;
 
 type Phase = 'idle' | 'connecting' | 'active' | 'ended';
