@@ -11,6 +11,9 @@ KMS
 .pytest_cache
 .ruff_cache
 
+# SQLite caller memory
+src/vidya.db
+
 # Claude Code
 .claude/settings.local.json
 .claude/worktrees/
